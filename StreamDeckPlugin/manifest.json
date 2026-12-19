@@ -1,0 +1,18 @@
+{
+  "Author": "OkiemTestera",
+  "CodePath": "plugin.js",
+  "Description": "Sterowanie VAR Mixer z poziomu Stream Deck",
+  "Name": "VAR Mixer",
+  "Icon": "",
+  "UUID": "com.varmixer.streamdeck",
+  "Version": "2.40.0",
+  "SDKVersion": 2,
+  "Actions": [
+    { "Name": "Wycisz wszystko", "UUID": "com.varmixer.mute", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] },
+    { "Name": "Nagrywanie", "UUID": "com.varmixer.record", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] },
+    { "Name": "Diagnostyka", "UUID": "com.varmixer.diagnostics", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] }
+    ,{ "Name": "A1 głośniej", "UUID": "com.varmixer.a1up", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] }
+    ,{ "Name": "A1 ciszej", "UUID": "com.varmixer.a1down", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] }
+    ,{ "Name": "Kanał 1 wycisz", "UUID": "com.varmixer.channel1mute", "Icon": "", "States": [{ "Image": "", "TitleAlignment": "middle", "FontSize": 12 }] }
+  ]
+}
