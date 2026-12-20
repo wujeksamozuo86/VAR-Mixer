@@ -1,5 +1,9 @@
 # VAR Mixer
 
+**[Pobierz VAR-Mixer dla Windows x64 (ZIP)](https://github.com/wujeksamozuo86/VAR-Mixer/releases/latest/download/VAR-Mixer-win-x64.zip)**
+
+Rozpakuj cały folder i uruchom **VAR-Mixer.exe**. Paczka zawiera środowisko .NET 8. Wtyczka Stream Deck jest w folderze StreamDeckPlugin. Wirtualne sterowniki audio instaluje się osobno. Opcja „Code → Download ZIP” pobiera źródła.
+
 **VirtualAudioRoute Mixer · by OkiemTestera** — mikser i router dźwięku dla systemu Windows. Aktualna wersja: **2.68.0**.
 
 VAR Mixer pozwala niezależnie regulować i przekierowywać sygnał mikrofonów, aplikacji oraz wirtualnych urządzeń audio do głośników, słuchawek, OBS i innych aplikacji. Interfejs Graphite zapewnia szybki dostęp do wszystkich torów audio.

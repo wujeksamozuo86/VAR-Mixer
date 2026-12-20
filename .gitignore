@@ -18,3 +18,9 @@ publish/
 *.pem
 secrets.*
 settings.local.*
+
+# Paczki Windows są publikowane w GitHub Releases przez Actions
+dist/
+artifacts/
+*.zip.sha256
+!.github/workflows/windows.yml
