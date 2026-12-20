@@ -1,0 +1,55 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-main
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'wujeksamozuo86/VAR-Mixer'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Zbuduj i sprawdź paczkę
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP app
+          $check = Join-Path $env:RUNNER_TEMP check
+          $project = 'PulseRoute.csproj'
+          $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version' }
+          dotnet publish $project -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $out
+          if ($LASTEXITCODE) { throw 'publish' }
+
+          $zip = 'VAR-Mixer-win-x64.zip'
+          [IO.Compression.ZipFile]::CreateFromDirectory($out, (Join-Path $PWD $zip))
+          Expand-Archive $zip $check
+          foreach ($file in 'VAR-Mixer.exe','VAR-Mixer.dll','coreclr.dll','hostfxr.dll','PresentationFramework.dll','NAudio.Core.dll','portaudio.dll','Vst3HostSharp.dll','StreamDeckPlugin/manifest.json','StreamDeckPlugin/plugin.js') {
+            if (!(Test-Path "$check/$file" -PathType Leaf)) { throw $file }
+          }
+          $test = Join-Path $env:RUNNER_TEMP verify.json
+          $proc = Start-Process "$check/VAR-Mixer.exe" -WorkingDirectory $check -ArgumentList '--verify-install', $test -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw 'Test EXE' }
+          if ((Get-Content $test -Raw | ConvertFrom-Json).version -ne $version) { throw 'Version mismatch' }
+          "$((Get-FileHash $zip).Hash)  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Opublikuj ZIP
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v$env:VERSION-build.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
+          gh release create $tag VAR-Mixer-win-x64.zip VAR-Mixer-win-x64.zip.sha256 --target $env:GITHUB_SHA --latest --title "VAR-Mixer $env:VERSION (Windows x64)" --notes "Pobierz VAR-Mixer-win-x64.zip, rozpakuj całość i uruchom VAR-Mixer.exe. Wirtualne sterowniki audio instaluje się osobno."
