@@ -21,6 +21,7 @@
     <PackageReference Include="PortAudioSharp2" Version="1.0.6" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="Launcher\**\*.cs" />
     <Content Include="StreamDeckPlugin\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

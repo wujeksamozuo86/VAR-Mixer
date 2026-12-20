@@ -442,6 +442,11 @@ public sealed partial class MainWindow : Window
             if (enabled)
             {
                 var path = Environment.ProcessPath;
+                if (path is not null && System.IO.Path.GetFileName(path).Equals("VAR-Mixer.Host.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    var launcher = System.IO.Path.Combine(AppContext.BaseDirectory, "VAR-Mixer.exe");
+                    if (System.IO.File.Exists(launcher)) path = launcher;
+                }
                 if (!string.IsNullOrWhiteSpace(path)) key.SetValue(name, $"\"{path}\"");
             }
             else key.DeleteValue(name, throwOnMissingValue: false);

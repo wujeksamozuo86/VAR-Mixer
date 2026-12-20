@@ -31,17 +31,23 @@ jobs:
           $project = 'PulseRoute.csproj'
           $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version' }
-          dotnet publish $project -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o $out
+          dotnet publish $project -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o $out
           if ($LASTEXITCODE) { throw 'publish' }
+          $fx = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          Rename-Item "$out\VAR-Mixer.exe" VAR-Mixer.Host.exe
+          $versionFile = Join-Path $env:RUNNER_TEMP LauncherVersion.cs
+          '[assembly:System.Reflection.AssemblyVersion("' + $version + '.0")]' | Set-Content $versionFile -Encoding utf8
+          & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:pulse-mixer.ico "/out:$out\VAR-Mixer.exe" /r:System.Net.Http.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll Launcher\Launcher.cs $versionFile
+          if ($LASTEXITCODE) { throw 'Launcher' }
 
           $zip = 'VAR-Mixer-win-x64.zip'
           [IO.Compression.ZipFile]::CreateFromDirectory($out, (Join-Path $PWD $zip))
           Expand-Archive $zip $check
-          foreach ($file in 'VAR-Mixer.exe','VAR-Mixer.dll','coreclr.dll','hostfxr.dll','PresentationFramework.dll','NAudio.Core.dll','portaudio.dll','Vst3HostSharp.dll','StreamDeckPlugin/manifest.json','StreamDeckPlugin/plugin.js') {
+          foreach ($file in 'VAR-Mixer.exe','VAR-Mixer.Host.exe','VAR-Mixer.dll','VAR-Mixer.runtimeconfig.json','VAR-Mixer.deps.json','NAudio.Core.dll','portaudio.dll','Vst3HostSharp.dll','StreamDeckPlugin/manifest.json','StreamDeckPlugin/plugin.js') {
             if (!(Test-Path "$check/$file" -PathType Leaf)) { throw $file }
           }
           $test = Join-Path $env:RUNNER_TEMP verify.json
-          $proc = Start-Process "$check/VAR-Mixer.exe" -WorkingDirectory $check -ArgumentList '--verify-install', $test -PassThru -Wait
+          $proc = Start-Process "$check/VAR-Mixer.exe" -WorkingDirectory $check -ArgumentList '--verify-install', ('"' + $test + '"') -PassThru -Wait
           if ($proc.ExitCode -ne 0) { throw 'Test EXE' }
           if ((Get-Content $test -Raw | ConvertFrom-Json).version -ne $version) { throw 'Version mismatch' }
           "$((Get-FileHash $zip).Hash)  $zip" | Set-Content "$zip.sha256" -Encoding ascii
@@ -52,4 +58,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "v$env:VERSION-build.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
-          gh release create $tag VAR-Mixer-win-x64.zip VAR-Mixer-win-x64.zip.sha256 --target $env:GITHUB_SHA --latest --title "VAR-Mixer $env:VERSION (Windows x64)" --notes "Pobierz VAR-Mixer-win-x64.zip, rozpakuj całość i uruchom VAR-Mixer.exe. Wirtualne sterowniki audio instaluje się osobno."
+          gh release create $tag VAR-Mixer-win-x64.zip VAR-Mixer-win-x64.zip.sha256 --target $env:GITHUB_SHA --latest --title "VAR-Mixer $env:VERSION (Windows x64)" --notes "Pobierz VAR-Mixer-win-x64.zip, rozpakuj całość i uruchom VAR-Mixer.exe. Brakujące środowisko .NET 8 Desktop zostanie pobrane automatycznie z Microsoftu. Wirtualne sterowniki audio instaluje się osobno."
